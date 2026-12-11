@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="tinserver — Tin's home server, its services and purpose.">
+<title>tinserver — My Home Server</title>
+<style>
+  :root {
+    --bg: #fdfbf6;
+    --ink: #2b2a33;
+    --muted: #6b6875;
+    --line: #eee8dc;
+    --radius: 16px;
+    --maxw: 780px;
+
+    /* app brand colors */
+    --jellyfin: #8a4fe8;
+    --arr-sonarr: #3fbf5f;
+    --arr-radarr: #ffb200;
+    --arr-bazarr: #3a9bfc;
+    --arr-prowlarr: #ff5e3a;
+    --qbittorrent: #2e8ae2;
+    --actual: #5b7fff;
+    --caddy: #0db5ac;
+    --beszel: #ff9432;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  /* playful floating blobs */
+  .blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.22; }
+  .blob:nth-child(1) { width: 340px; height: 340px; background: var(--jellyfin); top: -80px; left: -120px; }
+  .blob:nth-child(2) { width: 300px; height: 300px; background: var(--arr-radarr); top: 30%; right: -140px; }
+  .blob:nth-child(3) { width: 380px; height: 380px; background: var(--caddy); bottom: -160px; left: 20%; }
+  .blob:nth-child(4) { width: 220px; height: 220px; background: var(--arr-prowlarr); top: 55%; left: -100px; opacity: 0.18; }
+
+  main { max-width: var(--maxw); margin: 0 auto; padding: 4rem 1.5rem 5rem; }
+
+  h1 { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.15; letter-spacing: -0.01em; }
+  h1 .dot { color: var(--arr-radarr); }
+  .lede { margin-top: 1.2rem; color: var(--muted); font-size: 1.12rem; max-width: 58ch; }
+  .lede b { color: var(--ink); font-weight: 600; }
+
+  h2 { margin: 3rem 0 1.4rem; font-size: 1.4rem; }
+
+  ul.services { list-style: none; display: grid; gap: 1rem; }
+  ul.services li {
+    background: #ffffff;
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.4rem;
+    display: flex; gap: 1rem; align-items: flex-start;
+    box-shadow: 0 3px 0 rgba(43, 42, 51, 0.05);
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  }
+  ul.services li:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(43, 42, 51, 0.12);
+  }
+  .app-icon {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+  }
+  ul.services .name { font-weight: 700; font-size: 1.05rem; }
+  ul.services .desc { color: var(--muted); font-size: 0.97rem; margin-top: 0.15rem; }
+
+  /* per-app theming */
+  li.jellyfin    { border-color: #e4d6fa; } li.jellyfin:hover    { border-color: var(--jellyfin); }
+  li.jellyfin    .app-icon { background: #f1e8fd; } li.jellyfin    .name { color: var(--jellyfin); }
+  li.arr         { border-color: #ffe9c2; } li.arr:hover { border-color: var(--arr-radarr); }
+  li.arr         .app-icon { background: linear-gradient(135deg, #e7f9ec 0%, #fff2cc 40%, #dcedfd 70%, #ffe2da 100%); }
+  li.qbittorrent { border-color: #d5e6fb; } li.qbittorrent:hover { border-color: var(--qbittorrent); }
+  li.qbittorrent .app-icon { background: #e3f0fd; } li.qbittorrent .name { color: var(--qbittorrent); }
+  li.actual      { border-color: #dde4ff; } li.actual:hover      { border-color: var(--actual); }
+  li.actual      .app-icon { background: #e8ecff; } li.actual      .name { color: var(--actual); }
+  li.caddy       { border-color: #ccf2ef; } li.caddy:hover       { border-color: var(--caddy); }
+  li.caddy       .app-icon { background: #defaf7; } li.caddy       .name { color: var(--caddy); }
+  li.beszel      { border-color: #ffe7cc; } li.beszel:hover      { border-color: var(--beszel); }
+  li.beszel      .app-icon { background: #fff0df; } li.beszel      .name { color: var(--beszel); }
+
+  /* arr sub-names each get their own app color */
+  .arr-name.sonarr   { color: var(--arr-sonarr); }
+  .arr-name.radarr  { color: #e09a00; }
+  .arr-name.bazarr  { color: var(--arr-bazarr); }
+  .arr-name.prowlarr { color: var(--arr-prowlarr); }
+
+  .purpose {
+    margin-top: 3rem;
+    background: linear-gradient(120deg, #fff6e5 0%, #eefaf0 50%, #eef4ff 100%);
+    border: 2px solid #f3ead8;
+    border-radius: var(--radius);
+    padding: 1.4rem 1.6rem;
+    box-shadow: 0 3px 0 rgba(43, 42, 51, 0.05);
+  }
+  .purpose b { color: #c07a00; }
+
+  footer {
+    border-top: 2px dashed var(--line);
+    color: var(--muted); font-size: 0.88rem;
+    max-width: var(--maxw); margin: 0 auto; padding: 1.5rem 1.5rem 2.5rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="blobs">
+  <div class="blob"></div>
+  <div class="blob"></div>
+  <div class="blob"></div>
+  <div class="blob"></div>
+</div>
+
+<main>
+  <h1>tinserv<span class="dot">e</span>r</h1>
+  <p class="lede">
+    A home server I built and maintain myself. It runs on my own hardware, in my own home —
+    every service on it is <b>self-hosted</b>, which means no subscriptions, no ads,
+    no tracking, and I know exactly where the data lives.
+  </p>
+
+  <h2>What runs on it</h2>
+  <ul class="services">
+
+    <li class="jellyfin">
+      <div class="app-icon">📺</div>
+      <div>
+        <div class="name">Jellyfin</div>
+        <div class="desc">A streaming server for my movie and TV library, watchable from any device like a personal Netflix.</div>
+      </div>
+    </li>
+
+    <li class="arr">
+      <div class="app-icon">🧩</div>
+      <div>
+        <div class="name">The *arr stack</div>
+        <div class="desc">
+          <span class="arr-name sonarr"><b>Sonarr</b></span> automates TV series — tracking shows and grabbing new episodes as they air.
+          <span class="arr-name radarr"><b>Radarr</b></span> does the same for movies, keeping the film collection organized and current.
+          <span class="arr-name bazarr"><b>Bazarr</b></span> fetches and syncs subtitles for the whole library automatically.
+          <span class="arr-name prowlarl arr-prowlarr"><b>Prowlarr</b></span> is the indexer manager that tells the others where to look.
+        </div>
+      </div>
+    </li>
+
+    <li class="qbittorrent">
+      <div class="app-icon">⬇️</div>
+      <div>
+        <div class="name">qBittorrent</div>
+        <div class="desc">The download engine that actually moves files onto the server.</div>
+      </div>
+    </li>
+
+    <li class="actual">
+      <div class="app-icon">💰</div>
+      <div>
+        <div class="name">Actual</div>
+        <div class="desc">A local-first, privacy-respecting budgeting app for envelope-style personal finance.</div>
+      </div>
+    </li>
+
+    <li class="caddy">
+      <div class="app-icon">🔀</div>
+      <div>
+        <div class="name">Caddy</div>
+        <div class="desc">A reverse proxy that gives every service a clean web address and handles HTTPS certificates automatically.</div>
+      </div>
+    </li>
+
+    <li class="beszel">
+      <div class="app-icon">📊</div>
+      <div>
+        <div class="name">Beszel</div>
+        <div class="desc">A lightweight monitoring dashboard showing CPU, RAM, disk, and network, so I can keep an eye on the machine's health.</div>
+      </div>
+    </li>
+
+  </ul>
+
+  <div class="purpose">
+    <p><b>In short:</b> tinserver is my personal media hub and private cloud — one small
+    machine at home that streams my films and shows, manages its own library, keeps my
+    budget, and serves it all securely over the internet, with me as the only admin.</p>
+  </div>
+</main>
+
+<footer>
+  Built with plain HTML &amp; CSS — no trackers, no cookies, no JavaScript at all. Fitting, for a self-hosted site.
+</footer>
+
+</body>
+</html>
